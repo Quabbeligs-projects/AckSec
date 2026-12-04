@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Authenticator-App einrichten{% endblock %}
+
+{% block content %}
+  <h1>Authenticator-App einrichten</h1>
+  <p class="lead">Ihr Zugang ist angelegt. Damit niemand mit Ihrem Passwort allein in Ihr E-Banking kommt, verlangen wir bei jeder Anmeldung zusätzlich einen Code aus einer Authenticator-App auf Ihrem Handy.</p>
+
+  <div class="setup">
+    <section class="setup-steps">
+      <h2>So geht's</h2>
+      <ol class="steps">
+        <li>Öffnen Sie eine Authenticator-App, zum Beispiel Google Authenticator, Microsoft Authenticator oder Aegis.</li>
+        <li>Fügen Sie ein neues Konto hinzu und scannen Sie den QR-Code.</li>
+        <li>Geben Sie den sechsstelligen Code ein, den die App jetzt für AckSec anzeigt.</li>
+      </ol>
+    </section>
+
+    <section class="panel setup-key">
+      <h2>QR-Code</h2>
+      <p class="small-only">Richten Sie die App auf diesem Handy ein? Dann können Sie den QR-Code nicht scannen. Öffnen Sie AckSec direkt in der App oder geben Sie den Schlüssel unten von Hand ein.</p>
+      <p class="small-only"><a class="btn btn-secondary" href="{{ uri }}">In der Authenticator-App öffnen</a></p>
+      <div class="qr">{{ qr }}</div>
+      <p class="hint">Scannen funktioniert nicht? Geben Sie in der App diesen Schlüssel von Hand ein:</p>
+      <p class="secret">{{ secret }}</p>
+    </section>
+
+    <form class="form setup-code" method="post" action="{{ url_for('two_factor.setup') }}" novalidate>
+      {{ form.csrf_token }}
+      {{ form.code.label }}
+      {{ form.code(autocomplete="one-time-code", inputmode="numeric", maxlength="7",
+                   aria_invalid="true" if form.code.errors else "false",
+                   aria_describedby="code-error" if form.code.errors else none) }}
+      {% if form.code.errors %}
+        <span class="field-error" id="code-error">{{ form.code.errors | join(" ") }}</span>
+      {% endif %}
+      <button class="btn btn-primary" type="submit">Bestätigen</button>
+    </form>
+  </div>
+{% endblock %}

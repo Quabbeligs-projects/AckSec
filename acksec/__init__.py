@@ -20,6 +20,12 @@ def create_app(env_name=None):
     from acksec.db import init_db
     init_db(app)
 
+    from acksec.sessions import init_sessions
+    init_sessions(app)
+
+    from acksec.csrf import init_csrf
+    init_csrf(app)
+
     from acksec.errors import register_error_handlers
     register_error_handlers(app)
 
@@ -28,5 +34,11 @@ def create_app(env_name=None):
 
     from acksec.public import bp as public_bp
     app.register_blueprint(public_bp)
+
+    from acksec.registration import bp as registration_bp
+    app.register_blueprint(registration_bp)
+
+    from acksec.two_factor import bp as two_factor_bp
+    app.register_blueprint(two_factor_bp)
 
     return app

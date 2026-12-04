@@ -7,7 +7,6 @@ INSERT = text("""
     VALUES (:type, :reference, :message, :recipient_name, :employee_id, :idempotency_key)
 """)
 
-
 def transfer(**changes):
     row = {
         "type": "transfer",
@@ -19,7 +18,6 @@ def transfer(**changes):
     }
     row.update(changes)
     return row
-
 
 def deposit(employee_id, **changes):
     row = {
@@ -33,34 +31,28 @@ def deposit(employee_id, **changes):
     row.update(changes)
     return row
 
-
 def insert(engine, row):
     with engine.begin() as conn:
         return conn.execute(INSERT, row).lastrowid
-
 
 def test_valid_bookings_of_every_type(db, employee_id):
     insert(db, transfer())
     insert(db, transfer(type="standing_order", reference="S8D2A5U3F6R1", idempotency_key=None))
     insert(db, deposit(employee_id))
 
-
 def test_reference_is_unique(db):
     insert(db, transfer())
     with pytest.raises(DBAPIError, match="uq_booking_reference"):
         insert(db, transfer(idempotency_key="0" * 32))
-
 
 def test_same_transfer_cannot_be_booked_twice(db):
     insert(db, transfer())
     with pytest.raises(DBAPIError, match="uq_booking_idempotency_key"):
         insert(db, transfer(reference="Z9Y8X7W6V5U4"))
 
-
 def test_deposit_needs_an_existing_employee(db):
     with pytest.raises(DBAPIError, match="fk_booking_employee"):
         insert(db, deposit(999999))
-
 
 @pytest.mark.parametrize("changes, constraint", [
     ({"reference": "k7m2q9x4b8t3"}, "ck_booking_reference"),
@@ -77,21 +69,17 @@ def test_check_constraints_on_transfers(db, changes, constraint):
     with pytest.raises(DBAPIError, match=constraint):
         insert(db, transfer(**changes))
 
-
 def test_transfer_must_not_name_an_employee(db, employee_id):
     with pytest.raises(DBAPIError, match="ck_booking_deposit_employee"):
         insert(db, transfer(employee_id=employee_id))
-
 
 def test_deposit_without_employee_is_rejected(db):
     with pytest.raises(DBAPIError, match="ck_booking_deposit_employee"):
         insert(db, deposit(None))
 
-
 def test_deposit_has_no_recipient(db, employee_id):
     with pytest.raises(DBAPIError, match="ck_booking_recipient"):
         insert(db, deposit(employee_id, recipient_name="Laura Meier"))
-
 
 @pytest.mark.parametrize("statement", [
     "UPDATE booking SET message = 'changed'",

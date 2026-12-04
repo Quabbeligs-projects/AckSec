@@ -11,7 +11,6 @@ INSERT = text("""
          :must_change_password, :password_expires_at)
 """)
 
-
 def valid_customer(**changes):
     row = {
         "email": "laura.meier@example.ch",
@@ -29,11 +28,9 @@ def valid_customer(**changes):
     row.update(changes)
     return row
 
-
 def insert(engine, row):
     with engine.begin() as conn:
         conn.execute(INSERT, row)
-
 
 def test_valid_customer_is_stored_with_defaults(db):
     insert(db, valid_customer())
@@ -46,12 +43,10 @@ def test_valid_customer_is_stored_with_defaults(db):
     assert stored.totp_secret is None
     assert stored.created_at is not None
 
-
 def test_email_is_unique_ignoring_case(db):
     insert(db, valid_customer())
     with pytest.raises(DBAPIError, match="uq_customer_email"):
         insert(db, valid_customer(email="Laura.Meier@Example.CH"))
-
 
 @pytest.mark.parametrize("changes, constraint", [
     ({"email": "no-at-sign.ch"}, "ck_customer_email"),
@@ -71,10 +66,8 @@ def test_check_constraints_reject_bad_rows(db, changes, constraint):
     with pytest.raises(DBAPIError, match=constraint):
         insert(db, valid_customer(**changes))
 
-
 def test_one_time_password_expiry_is_allowed_with_forced_change(db):
     insert(db, valid_customer(must_change_password=True, password_expires_at="2026-12-01 12:00:00"))
-
 
 def test_app_user_cannot_delete_customers(db):
     insert(db, valid_customer())

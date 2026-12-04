@@ -41,7 +41,6 @@ def upgrade():
 
     op.execute("GRANT SELECT, INSERT ON standing_order_run TO 'acksec_app'@'%'")
 
-
 def downgrade():
     op.execute("REVOKE SELECT, INSERT ON standing_order_run FROM 'acksec_app'@'%'")
     op.execute("DROP TABLE standing_order_run")

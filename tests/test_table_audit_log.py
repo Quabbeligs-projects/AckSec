@@ -11,7 +11,6 @@ INSERT = text("""
          :subject_customer_id, :subject_account_id, :reason, :ip_address, :details)
 """)
 
-
 def entry(**changes):
     row = {
         "actor_type": "anonymous",
@@ -27,11 +26,9 @@ def entry(**changes):
     row.update(changes)
     return row
 
-
 def insert(engine, row):
     with engine.begin() as conn:
         return conn.execute(INSERT, row).lastrowid
-
 
 def test_entries_for_every_kind_of_actor(db, customer_id, employee_id):
     insert(db, entry())
@@ -40,7 +37,6 @@ def test_entries_for_every_kind_of_actor(db, customer_id, employee_id):
                      subject_customer_id=customer_id))
     insert(db, entry(actor_type="employee", actor_employee_id=employee_id, action="account_locked",
                      subject_customer_id=customer_id, reason="Verdacht auf Betrug, Kunde hat angerufen"))
-
 
 def test_details_are_stored_as_json(db, employee_id, customer_id):
     entry_id = insert(db, entry(
@@ -54,7 +50,6 @@ def test_details_are_stored_as_json(db, employee_id, customer_id):
         ), {"id": entry_id}).scalar()
     assert new_name == "Keller"
 
-
 def test_created_at_keeps_microseconds(db):
     with db.connect() as conn:
         precision = conn.execute(text("""
@@ -62,7 +57,6 @@ def test_created_at_keeps_microseconds(db):
             WHERE table_schema = DATABASE() AND table_name = 'audit_log' AND column_name = 'created_at'
         """)).scalar()
     assert precision == 6
-
 
 @pytest.mark.parametrize("actor_type, with_customer, with_employee", [
     ("customer", False, False),
@@ -82,7 +76,6 @@ def test_actor_columns_must_match_the_actor_type(db, customer_id, employee_id,
     with pytest.raises(DBAPIError, match="ck_audit_log_actor"):
         insert(db, row)
 
-
 @pytest.mark.parametrize("changes, constraint", [
     ({"action": "Login Failed"}, "ck_audit_log_action"),
     ({"action": "login-failed"}, "ck_audit_log_action"),
@@ -95,18 +88,15 @@ def test_check_constraints_reject_bad_rows(db, changes, constraint):
     with pytest.raises(DBAPIError, match=constraint):
         insert(db, entry(**changes))
 
-
 def test_unknown_customer_is_rejected(db):
     with pytest.raises(DBAPIError, match="fk_audit_log_subject_customer"):
         insert(db, entry(subject_customer_id=999999))
-
 
 def test_audited_customer_cannot_be_deleted(db, migrate_engine, customer_id):
     insert(db, entry(subject_customer_id=customer_id))
     with pytest.raises(DBAPIError, match="fk_audit_log_subject_customer"):
         with migrate_engine.begin() as conn:
             conn.execute(text("DELETE FROM customer WHERE id = :id"), {"id": customer_id})
-
 
 @pytest.mark.parametrize("statement", [
     "UPDATE audit_log SET reason = 'nothing happened'",

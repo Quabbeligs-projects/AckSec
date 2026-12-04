@@ -1,15 +1,7 @@
-from argon2 import PasswordHasher
 from sqlalchemy import text
 
-from scripts.seed_dev import DEMO_PASSWORD, check_books, make_iban, seed
-
-
-def test_iban_check_digits_are_valid():
-    for number in (101, 102, 201, 301):
-        iban = make_iban(number)
-        rearranged = iban[4:] + iban[:4]
-        assert int("".join(str(int(c, 36)) for c in rearranged)) % 97 == 1
-        assert len(iban) == 21
+from acksec.passwords import verify_password
+from scripts.seed_dev import DEMO_PASSWORD, check_books, seed
 
 
 def test_seed_creates_consistent_books(db, migrate_engine):
@@ -34,7 +26,6 @@ def test_seed_creates_consistent_books(db, migrate_engine):
     assert cash == -(1_400_000 + 420_000 + 300_000 + 120_000)
     assert unbalanced == []
 
-
 def test_demo_password_is_hashed_with_argon2id(db, migrate_engine):
     with migrate_engine.begin() as conn:
         seed(conn)
@@ -44,4 +35,4 @@ def test_demo_password_is_hashed_with_argon2id(db, migrate_engine):
         )).scalar()
     assert stored.startswith("$argon2id$")
     assert DEMO_PASSWORD not in stored
-    assert PasswordHasher().verify(stored, DEMO_PASSWORD)
+    assert verify_password(stored, DEMO_PASSWORD)

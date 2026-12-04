@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% macro field(f, autocomplete, type=None, hint=None) %}
+  {% set describedby = ((f.id ~ "-hint ") if hint else "") ~ ((f.id ~ "-error") if f.errors else "") %}
+  {{ f.label }}
+  {{ f(autocomplete=autocomplete, type=type or f.widget.input_type,
+       aria_invalid="true" if f.errors else "false",
+       aria_describedby=describedby | trim or none) }}
+  {% if hint %}<span class="hint" id="{{ f.id }}-hint">{{ hint }}</span>{% endif %}
+  {% if f.errors %}
+    <span class="field-error" id="{{ f.id }}-error">{{ f.errors | join(" ") }}</span>
+  {% endif %}
+{% endmacro %}
+
+{% block title %}Konto eröffnen{% endblock %}
+
+{% block content %}
+  <h1>Konto eröffnen</h1>
+  <p class="lead">Mit der Eröffnung bekommen Sie ein Privatkonto. Danach richten Sie die Anmeldung mit einer Authenticator-App ein, ohne sie können Sie AckSec nicht benutzen.</p>
+
+  {% if email_taken %}
+    <p>Haben Sie schon einen Zugang? <a href="/login">Zum Login</a></p>
+  {% endif %}
+
+  <form class="form" method="post" action="{{ url_for('registration.register') }}" novalidate>
+    {{ form.csrf_token }}
+
+    <h2>Personalien</h2>
+    {{ field(form.first_name, "given-name") }}
+    {{ field(form.last_name, "family-name") }}
+    {{ field(form.birth_date, "bday", type="date") }}
+    {{ field(form.street, "street-address") }}
+    {{ field(form.zip_code, "postal-code", hint="Wir führen nur Konten mit Schweizer Adresse.") }}
+    {{ field(form.city, "address-level2") }}
+    {{ field(form.phone, "tel", type="tel") }}
+
+    <h2>Zugang</h2>
+    {{ field(form.email, "email", type="email", hint="Die E-Mail-Adresse ist Ihr Benutzername.") }}
+    {{ field(form.password, "new-password", hint="Mindestens 12 Zeichen. Ein ganzer Satz ist leichter zu merken und schwerer zu erraten als ein kurzes Wort mit Sonderzeichen.") }}
+    {{ field(form.password_repeat, "new-password") }}
+
+    <button class="btn btn-primary" type="submit">Konto eröffnen</button>
+  </form>
+{% endblock %}

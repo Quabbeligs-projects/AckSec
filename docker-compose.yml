@@ -1,4 +1,4 @@
-# ts is an lds, production gets its own shi later
+# local development setup, production gets its own file later
 name: acksec
 
 services:
@@ -13,6 +13,7 @@ services:
     environment:
       ACKSEC_ENV: ${ACKSEC_ENV:-development}
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?set TOTP_ENCRYPTION_KEY in .env}
       DATABASE_URL: mysql+pymysql://acksec_app:${MYSQL_APP_PASSWORD:?set MYSQL_APP_PASSWORD in .env}@db:3306/acksec
     ports:
       - "127.0.0.1:8000:8000"
@@ -50,9 +51,10 @@ services:
       context: .
       target: app
     profiles: ["tools"]
-    command: ["python", "scripts/seed_dev.py"]
+    command: ["python", "-m", "scripts.seed_dev"]
     volumes:
       - ./scripts:/app/scripts:ro
+      - ./acksec:/app/acksec:ro
     environment:
       SEED_DATABASE_URL: mysql+pymysql://acksec_migrate:${MYSQL_MIGRATE_PASSWORD:?set MYSQL_MIGRATE_PASSWORD in .env}@db:3306/acksec
     networks:

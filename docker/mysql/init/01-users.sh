@@ -1,4 +1,3 @@
-#!/bin/bash
 set -euo pipefail
 
 for name in MYSQL_APP_PASSWORD MYSQL_MIGRATE_PASSWORD; do
@@ -13,10 +12,10 @@ MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --user=root <<SQL
 CREATE USER 'acksec_migrate'@'%' IDENTIFIED BY '${MYSQL_MIGRATE_PASSWORD}';
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES
     ON acksec.* TO 'acksec_migrate'@'%' WITH GRANT OPTION;
+
 CREATE USER 'acksec_app'@'%' IDENTIFIED BY '${MYSQL_APP_PASSWORD}';
 SQL
 
-# testing
 if [ "${ACKSEC_CREATE_TEST_DB:-0}" = "1" ]; then
     MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql --user=root <<SQL
 CREATE DATABASE acksec_test;

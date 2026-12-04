@@ -7,7 +7,6 @@ INSERT = text("""
     VALUES (:booking_id, :account_id, :amount, :balance_after)
 """)
 
-
 @pytest.fixture
 def booking_id(db):
     with db.begin() as conn:
@@ -16,16 +15,13 @@ def booking_id(db):
             VALUES ('transfer', 'K7M2Q9X4B8T3', 'Laura Meier', '3f9c1d0a7b2e4c6d8e0f1a2b3c4d5e6f')
         """)).lastrowid
 
-
 def entry(booking_id, account_id, amount, balance_after=0):
     return {"booking_id": booking_id, "account_id": account_id,
             "amount": amount, "balance_after": balance_after}
 
-
 def insert(engine, row):
     with engine.begin() as conn:
         conn.execute(INSERT, row)
-
 
 def test_debit_and_credit_for_one_booking(db, booking_id, two_accounts):
     source, target = two_accounts
@@ -37,34 +33,28 @@ def test_debit_and_credit_for_one_booking(db, booking_id, two_accounts):
         ), {"id": booking_id}).scalar()
     assert total == 0
 
-
 def test_zero_amount_is_rejected(db, booking_id, two_accounts):
     with pytest.raises(DBAPIError, match="ck_ledger_entry_amount"):
         insert(db, entry(booking_id, two_accounts[0], 0))
-
 
 def test_account_cannot_appear_twice_in_one_booking(db, booking_id, two_accounts):
     insert(db, entry(booking_id, two_accounts[0], -100))
     with pytest.raises(DBAPIError, match="uq_ledger_entry_booking_account"):
         insert(db, entry(booking_id, two_accounts[0], 100))
 
-
 def test_unknown_booking_is_rejected(db, two_accounts):
     with pytest.raises(DBAPIError, match="fk_ledger_entry_booking"):
         insert(db, entry(999999, two_accounts[0], 100))
 
-
 def test_unknown_account_is_rejected(db, booking_id):
     with pytest.raises(DBAPIError, match="fk_ledger_entry_account"):
         insert(db, entry(booking_id, 999999, 100))
-
 
 def test_booking_with_entries_cannot_be_deleted(db, migrate_engine, booking_id, two_accounts):
     insert(db, entry(booking_id, two_accounts[0], -100))
     with pytest.raises(DBAPIError, match="fk_ledger_entry_booking"):
         with migrate_engine.begin() as conn:
             conn.execute(text("DELETE FROM booking WHERE id = :id"), {"id": booking_id})
-
 
 @pytest.mark.parametrize("statement", [
     "UPDATE ledger_entry SET amount = 1000000",

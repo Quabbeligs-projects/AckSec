@@ -3,7 +3,6 @@ from werkzeug.exceptions import HTTPException, InternalServerError
 
 from acksec.logging_setup import new_request_id
 
-# Our short texts for these status codes, werkzeugs default ones are fine but some of them are a bit too verbose for my liking, also this way we can make them german for the teach
 MESSAGES = {
     400: ("Ungültige Anfrage", "Die Anfrage konnte nicht verarbeitet werden. Bitte versuchen Sie es nochmals."),
     403: ("Kein Zugriff", "Sie haben keine Berechtigung für diese Seite."),
@@ -15,22 +14,23 @@ MESSAGES = {
 }
 FALLBACK = ("Fehler", "Die Anfrage konnte nicht verarbeitet werden.")
 
-
-def _render(status, reference=None):
-    title, text = MESSAGES.get(status, FALLBACK)
+def render_error(status, title=None, text=None, reference=None):
+    default_title, default_text = MESSAGES.get(status, FALLBACK)
     return render_template(
-        "error.html", status=status, title=title, text=text, reference=reference
+        "error.html", status=status, title=title or default_title,
+        text=text or default_text, reference=reference,
     ), status
+
 
 def register_error_handlers(app):
     @app.errorhandler(HTTPException)
     def handle_http_error(error):
         if isinstance(error, InternalServerError):
             return handle_unexpected_error(error.original_exception or error)
-        return _render(error.code)
+        return render_error(error.code)
 
     @app.errorhandler(Exception)
     def handle_unexpected_error(error):
         reference = g.get("request_id") or new_request_id()
         app.logger.exception("unhandled error", exc_info=error)
-        return _render(500, reference)
+        return render_error(500, reference=reference)

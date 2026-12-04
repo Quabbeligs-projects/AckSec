@@ -1,12 +1,13 @@
 from flask import current_app
 from sqlalchemy import create_engine
 
+
 def init_db(app):
     url = app.config["DATABASE_URL"]
     if url is None:
         app.extensions["db_engine"] = None
         return
-
+    
     app.extensions["db_engine"] = create_engine(
         url,
         pool_pre_ping=True,
@@ -25,6 +26,4 @@ def get_engine():
 
 
 def transaction():
-    """Use as `with transaction() as conn:`. Commits at the end, rolls everything
-    back if anything inside raises. Keep the block as short as the work allows."""
     return get_engine().begin()

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Recovery-Codes{% endblock %}
+
+{% block content %}
+  <h1>Ihre Recovery-Codes</h1>
+  <p class="lead">Die Authenticator-App ist eingerichtet. Falls Sie Ihr Handy einmal verlieren, kommen Sie mit einem dieser Codes trotzdem in Ihr E-Banking. Jeder Code funktioniert nur einmal.</p>
+
+  <p><strong>Wir zeigen die Codes nur jetzt.</strong> Schreiben Sie sie auf oder drucken Sie die Seite aus und bewahren Sie sie getrennt vom Handy auf, zum Beispiel zu Hause bei Ihren Unterlagen.</p>
+
+  <ol class="codes">
+    {% for code in codes %}
+      <li>{{ code }}</li>
+    {% endfor %}
+  </ol>
+
+  {# TODO C051: link to the account overview once it exists #}
+  <div class="actions">
+    <a class="btn btn-primary" href="{{ url_for('public.index') }}">Ich habe die Codes gespeichert</a>
+  </div>
+{% endblock %}

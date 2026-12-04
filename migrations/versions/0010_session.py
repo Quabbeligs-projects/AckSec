@@ -41,13 +41,8 @@ def upgrade():
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
     """)
 
-    # the first table where the app may DELETE: logout, ending all sessions of a 
-    # person and expired sessions are all deletes.
-    # UPDATE only on data and last_seen_at: at login the old session is deleted and a
-    # new one created, so a session never changes owner
     op.execute("GRANT SELECT, INSERT, DELETE ON session TO 'acksec_app'@'%'")
     op.execute("GRANT UPDATE (data, last_seen_at) ON session TO 'acksec_app'@'%'")
-
 
 def downgrade():
     op.execute("REVOKE UPDATE (data, last_seen_at) ON session FROM 'acksec_app'@'%'")

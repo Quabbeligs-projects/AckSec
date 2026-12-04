@@ -56,7 +56,6 @@ def upgrade():
         ON standing_order TO 'acksec_app'@'%'
     """)
 
-
 def downgrade():
     op.execute("""
         REVOKE UPDATE (to_account_id, recipient_name, amount, message, frequency,

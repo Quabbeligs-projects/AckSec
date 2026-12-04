@@ -28,3 +28,5 @@ COPY requirements-dev.txt .
 RUN pip install -r requirements-dev.txt
 USER acksec
 CMD ["pytest"]
+
+FROM app

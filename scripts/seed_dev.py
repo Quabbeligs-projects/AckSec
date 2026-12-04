@@ -3,34 +3,23 @@ import secrets
 import sys
 from datetime import date, datetime
 
-from argon2 import PasswordHasher
 from sqlalchemy import create_engine, text
 
+from acksec.accounts import make_iban
+from acksec.passwords import hash_password
 
 DEMO_PASSWORD = "AckSec-Demo-2026!"
 
-BANK_NUMBER = "99999"
 REFERENCE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
 
 CUSTOMERS = [
-    # email, first, last, birth date, street, zip, city, phone
     ("laura.meier@example.ch", "Laura", "Meier", "1990-04-12", "Rämistrasse 56", "8001", "Zürich", "+41791234567"),
     ("marco.keller@example.ch", "Marco", "Keller", "1987-09-03", "Bahnhofstrasse 12", "8400", "Winterthur", "+41781234567"),
     ("sara.brunner@example.ch", "Sara", "Brunner", "1999-02-21", "Seefeldstrasse 30", "8008", "Zürich", "+41761234567"),
 ]
 
-
-def make_iban(account_number):
-    # TODO C042: Ts temporary, move to app
-    bban = BANK_NUMBER + f"{account_number:012d}"
-    # mod 97 over bban + "CH00", with C=12 and H=17
-    check = 98 - int(bban + "121700") % 97
-    return f"CH{check:02d}{bban}"
-
-
 def new_reference():
     return "".join(secrets.choice(REFERENCE_ALPHABET) for _ in range(12))
-
 
 def insert_customer(conn, password_hash, email, first, last, birth, street, zip_code, city, phone):
     return conn.execute(text("""
@@ -51,7 +40,6 @@ def open_account(conn, customer_id, account_number, account_type, name):
 
 
 def book(conn, kind, source_id, target_id, amount, when, recipient_name=None, message=None, employee_id=None):
-    # TODO C057: temp, replace with real thing
     balances = dict(conn.execute(text("""
         SELECT id, balance FROM account WHERE id IN (:a, :b) ORDER BY id FOR UPDATE
     """), {"a": source_id, "b": target_id}).all())
@@ -81,7 +69,7 @@ def first_of_next_month(today):
 
 
 def seed(conn):
-    password_hash = PasswordHasher().hash(DEMO_PASSWORD)
+    password_hash = hash_password(DEMO_PASSWORD)
 
     laura, marco, sara = (insert_customer(conn, password_hash, *row) for row in CUSTOMERS)
     staff = conn.execute(text("""
@@ -129,7 +117,7 @@ def check_books(conn):
 def main():
     url = os.environ.get("SEED_DATABASE_URL", "").strip()
     if not url:
-        sys.exit("SEED_DATABASE_URL is not set, run it via: docker compose run --rm seed")
+        sys.exit("SEED_DATABASE_URL is not set, run it via: docker compose run --rm --build seed")
 
     engine = create_engine(url)
     with engine.begin() as conn:

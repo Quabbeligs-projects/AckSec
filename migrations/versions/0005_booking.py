@@ -48,7 +48,6 @@ def upgrade():
 
     op.execute("GRANT SELECT, INSERT ON booking TO 'acksec_app'@'%'")
 
-
 def downgrade():
     op.execute("REVOKE SELECT, INSERT ON booking FROM 'acksec_app'@'%'")
     op.execute("DROP TABLE booking")

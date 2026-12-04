@@ -60,7 +60,6 @@ def upgrade():
 
     op.execute("GRANT SELECT, INSERT ON audit_log TO 'acksec_app'@'%'")
 
-
 def downgrade():
     op.execute("REVOKE SELECT, INSERT ON audit_log FROM 'acksec_app'@'%'")
     op.execute("DROP TABLE audit_log")

@@ -50,7 +50,6 @@ def upgrade():
     op.execute("GRANT SELECT, INSERT ON account TO 'acksec_app'@'%'")
     op.execute("GRANT UPDATE (balance, status, name, closed_at) ON account TO 'acksec_app'@'%'")
 
-
 def downgrade():
     op.execute("REVOKE UPDATE (balance, status, name, closed_at) ON account FROM 'acksec_app'@'%'")
     op.execute("REVOKE SELECT, INSERT ON account FROM 'acksec_app'@'%'")

@@ -7,7 +7,6 @@ INSERT = text("""
     VALUES (:email, :password_hash, :first_name, :last_name)
 """)
 
-
 def valid_employee(**changes):
     row = {
         "email": "m.huber@acksec.ch",
@@ -18,11 +17,9 @@ def valid_employee(**changes):
     row.update(changes)
     return row
 
-
 def add_employee(migrate_engine, **changes):
     with migrate_engine.begin() as conn:
         conn.execute(INSERT, valid_employee(**changes))
-
 
 def test_new_employee_is_active_without_2fa(db, migrate_engine):
     add_employee(migrate_engine)
@@ -34,12 +31,10 @@ def test_new_employee_is_active_without_2fa(db, migrate_engine):
     assert row.totp_secret is None
     assert row.failed_logins == 0
 
-
 def test_email_is_unique_ignoring_case(db, migrate_engine):
     add_employee(migrate_engine)
     with pytest.raises(DBAPIError, match="uq_employee_email"):
         add_employee(migrate_engine, email="M.Huber@AckSec.ch")
-
 
 @pytest.mark.parametrize("changes, constraint", [
     ({"email": "kein-at.ch"}, "ck_employee_email"),
@@ -50,19 +45,16 @@ def test_check_constraints_reject_bad_rows(db, migrate_engine, changes, constrai
     with pytest.raises(DBAPIError, match=constraint):
         add_employee(migrate_engine, **changes)
 
-
 def test_app_user_cannot_create_employees(db):
     with pytest.raises(DBAPIError, match="INSERT command denied"):
         with db.begin() as conn:
             conn.execute(INSERT, valid_employee())
-
 
 def test_app_user_cannot_delete_employees(db, migrate_engine):
     add_employee(migrate_engine)
     with pytest.raises(DBAPIError, match="DELETE command denied"):
         with db.begin() as conn:
             conn.execute(text("DELETE FROM employee"))
-
 
 def test_app_user_can_update_login_columns(db, migrate_engine):
     add_employee(migrate_engine)
@@ -73,7 +65,6 @@ def test_app_user_can_update_login_columns(db, migrate_engine):
                 totp_secret = :secret, totp_last_step = 59000000
             WHERE email = :email
         """), {"secret": b"encrypted", "email": "m.huber@acksec.ch"})
-
 
 @pytest.mark.parametrize("column, value", [
     ("email", "attacker@example.ch"),

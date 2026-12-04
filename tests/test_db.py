@@ -40,7 +40,6 @@ def test_connection_uses_utc_and_utf8mb4(app, db):
 
 
 def test_app_connects_as_the_app_user(app, db):
-    # never as root or the migration user, see C026
     with app.app_context():
         with transaction() as conn:
             user = conn.execute(text("SELECT CURRENT_USER()")).scalar()

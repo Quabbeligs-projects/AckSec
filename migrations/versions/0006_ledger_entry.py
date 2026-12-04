@@ -36,7 +36,6 @@ def upgrade():
 
     op.execute("GRANT SELECT, INSERT ON ledger_entry TO 'acksec_app'@'%'")
 
-
 def downgrade():
     op.execute("REVOKE SELECT, INSERT ON ledger_entry FROM 'acksec_app'@'%'")
     op.execute("DROP TABLE ledger_entry")

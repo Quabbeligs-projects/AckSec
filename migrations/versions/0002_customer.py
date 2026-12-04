@@ -52,6 +52,7 @@ def upgrade():
 
     op.execute("GRANT SELECT, INSERT, UPDATE ON customer TO 'acksec_app'@'%'")
 
+
 def downgrade():
     op.execute("REVOKE SELECT, INSERT, UPDATE ON customer FROM 'acksec_app'@'%'")
     op.execute("DROP TABLE customer")

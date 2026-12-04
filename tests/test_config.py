@@ -9,6 +9,7 @@ def no_dotenv(monkeypatch):
     monkeypatch.delenv("SECRET_KEY", raising=False)
     monkeypatch.delenv("ACKSEC_ENV", raising=False)
     monkeypatch.setenv("DATABASE_URL", "mysql+pymysql://nobody:nothing@localhost:3306/none")
+    monkeypatch.setenv("TOTP_ENCRYPTION_KEY", "b" * 64)
 
 
 def test_refuses_missing_secret_key():
@@ -58,3 +59,25 @@ def test_testing_needs_no_secret_key():
     app = create_app("testing")
     assert app.testing
     assert len(app.config["SECRET_KEY"]) >= 32
+
+
+def test_refuses_missing_totp_key(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", "a" * 64)
+    monkeypatch.delenv("TOTP_ENCRYPTION_KEY")
+    with pytest.raises(RuntimeError, match="TOTP_ENCRYPTION_KEY is not set"):
+        create_app("production")
+
+
+@pytest.mark.parametrize("key", ["change-me", "b" * 63, "x" * 64, "b" * 66])
+def test_refuses_badly_formed_totp_key(monkeypatch, key):
+    monkeypatch.setenv("SECRET_KEY", "a" * 64)
+    monkeypatch.setenv("TOTP_ENCRYPTION_KEY", key)
+    with pytest.raises(RuntimeError, match="64 hex characters"):
+        create_app("production")
+
+
+def test_totp_key_must_differ_from_secret_key(monkeypatch):
+    monkeypatch.setenv("SECRET_KEY", "c" * 64)
+    monkeypatch.setenv("TOTP_ENCRYPTION_KEY", "c" * 64)
+    with pytest.raises(RuntimeError, match="different from SECRET_KEY"):
+        create_app("production")

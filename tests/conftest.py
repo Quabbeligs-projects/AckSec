@@ -1,4 +1,5 @@
 import os
+import re
 
 import pytest
 from alembic import command
@@ -24,7 +25,7 @@ def client(app):
 def _test_db_url(name):
     url = os.environ.get(name, "").strip()
     if not url:
-        pytest.skip(f"{name} not set, db tests only run in docker: docker compose run --rm test")
+        pytest.skip(f"{name} not set, db tests only run in docker: docker compose run --rm --build test")
     if not make_url(url).database.endswith("_test"):
         pytest.exit(f"{name} must point to a database ending in _test, refusing to run", returncode=2)
     return url
@@ -69,10 +70,10 @@ CLEANUP = [
     "DELETE FROM account WHERE type <> 'cash'",
     "UPDATE account SET balance = 0 WHERE type = 'cash'",
     "DELETE FROM session",
+    "DELETE FROM recovery_code",
     "DELETE FROM customer",
     "DELETE FROM employee",
 ]
-
 
 @pytest.fixture
 def db(app_engine, migrate_engine):
@@ -112,3 +113,24 @@ def two_accounts(db, customer_id):
                 "INSERT INTO account (customer_id, iban, type) VALUES (:customer_id, :iban, 'private')"
             ), {"customer_id": customer_id, "iban": iban}).lastrowid)
     return ids
+
+
+REGISTRATION_PASSWORD = "ein langer satz als passwort"
+
+
+def csrf_token_from(page):
+    return re.search(r'name="csrf_token" type="hidden" value="([^"]+)"', page).group(1)
+
+
+@pytest.fixture
+def registered_client(app, db):
+    client = app.test_client()
+    token = csrf_token_from(client.get("/registrieren").text)
+    response = client.post("/registrieren", data={
+        "csrf_token": token, "first_name": "Laura", "last_name": "Meier", "birth_date": "1990-04-12",
+        "street": "Rämistrasse 56", "zip_code": "8001", "city": "Zürich", "phone": "079 123 45 67",
+        "email": "laura.meier@example.ch", "password": REGISTRATION_PASSWORD,
+        "password_repeat": REGISTRATION_PASSWORD,
+    })
+    assert response.status_code == 302
+    return client

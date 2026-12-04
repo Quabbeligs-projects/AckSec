@@ -1,3 +1,4 @@
+
 @font-face {
   font-family: "Source Sans 3";
   src: url("../fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
@@ -84,6 +85,7 @@ select:focus-visible {
 }
 .util-right { margin-left: auto; }
 
+
 .top {
   background: var(--navy);
   color: var(--white);
@@ -141,6 +143,7 @@ select:focus-visible {
 .mainnav a:focus-visible { outline-color: var(--white); }
 .logo:focus-visible { outline-color: var(--white); }
 
+
 .page {
   flex: 1;
   width: 100%;
@@ -171,6 +174,7 @@ h2 {
 }
 section { margin-bottom: 44px; }
 
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
@@ -182,6 +186,7 @@ section { margin-bottom: 44px; }
   background: var(--panel);
   padding: 24px;
 }
+
 
 .data-table {
   width: 100%;
@@ -221,6 +226,7 @@ section { margin-bottom: 44px; }
   color: var(--muted);
 }
 
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -251,11 +257,16 @@ section { margin-bottom: 44px; }
 }
 .btn-secondary:hover { background: var(--panel); }
 
+
 .form {
   display: grid;
   gap: 6px;
   max-width: 28em;
 }
+.form h2 {
+  margin: 28px 0 0;
+}
+.form h2:first-of-type { margin-top: 8px; }
 .form label {
   font-size: 15px;
   font-weight: 600;
@@ -283,6 +294,53 @@ section { margin-bottom: 44px; }
   color: var(--muted);
 }
 
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "steps key"
+    "code  key";
+  grid-template-rows: auto 1fr;
+  gap: 0 48px;
+  align-items: start;
+}
+.setup-steps { grid-area: steps; }
+.setup-key { grid-area: key; }
+.setup-code { grid-area: code; }
+.setup section { margin-bottom: 0; }
+.small-only { display: none; }
+.steps {
+  padding-left: 1.2em;
+  margin: 0 0 20px;
+}
+.steps li { margin-bottom: 6px; }
+.qr svg {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  background: var(--white);
+}
+
+.secret,
+.codes {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 17px;
+  letter-spacing: 0.5px;
+}
+
+.secret {
+  margin: 0;
+}
+.codes {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px 72px;
+  padding-left: 1.6em;
+  margin: 24px 0;
+}
+
+
 .foot {
   border-top: 1px solid var(--line);
   font-size: 14px;
@@ -299,6 +357,7 @@ section { margin-bottom: 44px; }
 }
 .foot a { color: var(--muted); }
 .foot-right { margin-left: auto; }
+
 
 @media (max-width: 760px) {
   .wrap {
@@ -318,6 +377,14 @@ section { margin-bottom: 44px; }
   }
   .mainnav a { padding: 14px 0 11px; }
   .grid { grid-template-columns: 1fr; }
+  .setup {
+    grid-template-columns: 1fr;
+    grid-template-areas: "steps" "key" "code";
+    grid-template-rows: none;
+    gap: 24px;
+  }
+  .small-only { display: block; }
+  .small-only .btn { margin-top: 4px; }
   h1 { font-size: 30px; }
   .util-right,
   .foot-right { margin-left: 0; }
